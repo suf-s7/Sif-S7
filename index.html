@@ -18,47 +18,61 @@
         }
         .container {
             background-color: #1e293b;
-            padding: 30px;
+            padding: 25px;
             border-radius: 16px;
-            max-width: 600px;
+            max-width: 500px;
             width: 100%;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
             border: 1px solid #334155;
         }
-        h1 { margin-top: 0; color: #38bdf8; }
-        p { line-height: 1.7; color: #cbd5e1; font-size: 18px; }
-        [contenteditable="true"] {
-            border: 2px dashed #38bdf8;
-            background-color: #0f172a;
-            padding: 12px;
+        h1 { margin-top: 0; color: #38bdf8; font-size: 26px; }
+        p { line-height: 1.7; color: #cbd5e1; font-size: 17px; white-space: pre-wrap; }
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            background: #0f172a;
+            color: white;
+            border: 2px solid #38bdf8;
             border-radius: 8px;
-            outline: none;
+            padding: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            margin-bottom: 15px;
+            display: none;
         }
-        .buttons { margin-top: 25px; display: flex; gap: 10px; }
+        textarea { min-height: 120px; resize: vertical; }
+        .buttons { margin-top: 20px; display: flex; gap: 10px; }
         button {
-            padding: 12px 24px;
+            flex: 1;
+            padding: 12px;
             border: none;
             border-radius: 8px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-            transition: 0.2s;
         }
         .edit-btn { background-color: #38bdf8; color: #0f172a; }
         .save-btn { background-color: #10b981; color: white; display: none; }
         .reset-btn { background-color: #475569; color: white; }
-        .msg { margin-top: 15px; color: #10b981; font-weight: bold; }
+        .msg { margin-top: 15px; color: #10b981; font-weight: bold; text-align: center; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1 id="page-title" class="editable">مرحباً بك في موقعي الجديد</h1>
-    <p id="page-desc" class="editable">هذا النص قابل للتعديل المباشر. اضغط على زر "تعديل المحتوى" بالأسفل لتغيير الكلام، ثم اضغط "حفظ" ليتم الاحتفاظ بتعديلاتك.</p>
+    <div id="view-mode">
+        <h1 id="page-title">مرحباً بك في موقعي الجديد</h1>
+        <p id="page-desc">اضغط على زر "تعديل المحتوى" بالأسفل لتظهر لك مربعات الكتابة وتتمكن من تعديل النص وحفظه بسهولة.</p>
+    </div>
+
+    <div id="edit-mode">
+        <input type="text" id="input-title" placeholder="اكتب العنوان الجديد هنا...">
+        <textarea id="input-desc" placeholder="اكتب المحتوى الجديد هنا..."></textarea>
+    </div>
     
     <div class="buttons">
-        <button class="edit-btn" onclick="startEdit()">تعديل المحتوى</button>
-        <button class="save-btn" onclick="saveData()">حفظ التغييرات</button>
+        <button class="edit-btn" id="btn-edit" onclick="startEdit()">تعديل المحتوى</button>
+        <button class="save-btn" id="btn-save" onclick="saveData()">حفظ التغييرات</button>
         <button class="reset-btn" onclick="resetData()">استعادة الافتراضي</button>
     </div>
     <div id="status-msg" class="msg"></div>
@@ -68,36 +82,49 @@
     window.onload = function() {
         const savedTitle = localStorage.getItem('mySiteTitle');
         const savedDesc = localStorage.getItem('mySiteDesc');
-        if (savedTitle) document.getElementById('page-title').innerHTML = savedTitle;
-        if (savedDesc) document.getElementById('page-desc').innerHTML = savedDesc;
+        if (savedTitle) document.getElementById('page-title').innerText = savedTitle;
+        if (savedDesc) document.getElementById('page-desc').innerText = savedDesc;
     };
 
     function startEdit() {
-        document.querySelectorAll('.editable').forEach(el => el.contentEditable = "true");document.querySelectorAll('.editable').forEach(el => el.contentEditable = "true");
-        document.querySelector('.edit-btn').style.display = 'none';document.querySelector('.edit-btn').style.display = 'none';
-        document.querySelector('.save-btn').style.display = 'inline-block';document.querySelector('.save-btn').style.display = 'inline-block';
-    }}
+        document.getElementById('input-title').value = document.getElementById('page-title').innerText;
+        document.getElementById('input-desc').value = document.getElementById('page-desc').innerText;
+        
+        document.getElementById('view-mode').style.display = 'none';
+        document.getElementById('input-title').style.display = 'block';
+        document.getElementById('input-desc').style.display = 'block';
+        
+        document.getElementById('btn-edit').style.display = 'none';
+        document.getElementById('btn-save').style.display = 'block';
+    }
 
-    function saveData() {function saveData() {
-        localStorage.setItem('mySiteTitle', document.getElementById('page-title').innerHTML);localStorage.setItem('mySiteTitle', document.getElementById('page-title').innerHTML);
-        localStorage.setItem('mySiteDesc', document.getElementById('page-desc').innerHTML);localStorage.setItem('mySiteDesc', document.getElementById('page-desc').innerHTML);
-        document.querySelectorAll('.editable').forEach(el => el.contentEditable = "false");document.querySelectorAll('.editable').forEach(el => el.contentEditable = "false");
-        document.querySelector('.edit-btn').style.display = 'inline-block';document.querySelector('.edit-btn').style.display = 'inline-block';
-        document.querySelector('.save-btn').style.display = 'none';document.querySelector('.save-btn').style.display = 'none';
-        showMessage("✓ تم حفظ التعديلات بنجاح!");showMessage("✓ تم حفظ التعديلات بنجاح!");
-    }}
+    function saveData() {
+        const newTitle = document.getElementById('input-title').value;
+        const newDesc = document.getElementById('input-desc').value;
+        
+        localStorage.setItem('mySiteTitle', newTitle);
+        localStorage.setItem('mySiteDesc', newDesc);
+        
+        document.getElementById('page-title').innerText = newTitle;
+        document.getElementById('page-desc').innerText = newDesc;
+        
+        document.getElementById('view-mode').style.display = 'block';
+        document.getElementById('input-title').style.display = 'none';
+        document.getElementById('input-desc').style.display = 'none';
+        
+        document.getElementById('btn-edit').style.display = 'block';
+        document.getElementById('btn-save').style.display = 'none';
+        
+        const msg = document.getElementById('status-msg');
+        msg.innerText = "✓ تم حفظ التعديلات بنجاح!";
+        setTimeout(() => msg.innerText = "", 3000);
+    }
 
-    function resetData() {function resetData() {
-        localStorage.removeItem('mySiteTitle');localStorage.removeItem('mySiteTitle');
-        localStorage.removeItem('mySiteDesc');localStorage.removeItem('mySiteDesc');
-        location.reload();location.reload();
-    }}
-
-    function showMessage(text) {function showMessage(text) {
-        const msg = document.getElementById('status-msg');const msg = document.getElementById('status-msg');
-        msg.innerText = text;msg.innerText = text;
-        setTimeout(() => msg.innerText = "", 3000);setTimeout(() => msg.innerText = "", 3000);
-    }}
+    function resetData() {
+        localStorage.removeItem('mySiteTitle');
+        localStorage.removeItem('mySiteDesc');
+        location.reload();
+    }
 </script>
 
 </body>
